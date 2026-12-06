@@ -1256,7 +1256,7 @@ const NAV_ITEMS = [
   {key:'assign', href:'assign.html', label:'Assign Instructors', icon:'assign', roles:['registrar','chair']},
   {key:'schedule', href:'schedule.html', label:'Generate Schedule', icon:'schedule', roles:['registrar','chair']},
   {key:'users', href:'users.html', label:'Users', icon:'users', roles:['registrar']},
-  {key:'archive', href:'archive.html', label:'Term Archives', icon:'archive', roles:['registrar']}
+  {key:'archive', href:'archive.html', label:'Term Archives', icon:'archive', roles:['registrar','chair']}
 ];
 
 // Points the browser tab's favicon at the OMSU seal. Done here (once, at
