@@ -2,6 +2,26 @@ import { bootSession, escapeHtml, apiFetch, toast, downloadTextFile, DEPARTMENTS
 
 let archives = [];
 
+// Philippine academic years typically start around June/August, so before
+// that a "new" calendar year still belongs to the AY that began the
+// previous year — this just picks a sensible default to preselect, the
+// dropdown itself covers a few years either side in case someone's
+// archiving something from last year or planning ahead.
+function currentAcademicYearStart(){
+  const now = new Date();
+  const y = now.getFullYear();
+  return now.getMonth() >= 5 ? y : y - 1; // getMonth() is 0-indexed; 5 = June
+}
+
+function populateYearSelect(){
+  const sel = document.getElementById('archiveYear');
+  const startY = currentAcademicYearStart();
+  const options = [];
+  for(let offset=-2; offset<=3; offset++) options.push(startY+offset);
+  sel.innerHTML = options.map(y=>`<option value="${y}-${y+1}">${y}-${y+1}</option>`).join('');
+  sel.value = startY+'-'+(startY+1);
+}
+
 function fmtDate(iso){
   if(!iso) return '—';
   const d = new Date(iso);
@@ -38,12 +58,13 @@ async function reload(){
 }
 
 document.getElementById('archiveCreateBtn').addEventListener('click', async function(){
-  const label = document.getElementById('archiveLabel').value.trim();
+  const semester = document.getElementById('archiveSemester').value;
+  const year = document.getElementById('archiveYear').value;
+  const label = `${semester}, AY ${year}`;
   const btn = this;
   btn.disabled = true;
   try{
     const result = await apiFetch('/api/archive', {method:'POST', body: JSON.stringify({label})});
-    document.getElementById('archiveLabel').value = '';
     toast(`Archived "${result.label}" — ${result.facultyCount} faculty, ${result.subjectsCount} subjects, ${result.sectionsCount} sections, ${result.scheduleCount} schedule blocks.`, 'success', 5000);
     await reload();
   }catch(err){
@@ -155,5 +176,6 @@ document.getElementById('startNewTermBtn').addEventListener('click', async funct
 (async function boot(){
   const ok = await bootSession('archive');
   if(!ok) return;
+  populateYearSelect();
   await reload();
 })();
