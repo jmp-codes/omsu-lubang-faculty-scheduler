@@ -2,8 +2,11 @@
 // live data — the inverse of "create a new archive". Overwrites every KV
 // key a snapshot covers: faculty/subjects/sections/syncPref for all three
 // departments, plus the shared-data bundle (rooms, instructor assignments,
-// the generated schedule, year preferences, undo state). Registrar-only,
-// same as every other archive action. Deliberately its own route
+// the generated schedule, year preferences, undo state). Open to any
+// authorized account (registrar or chair), same as every other archive
+// action — this writes across ALL departments at once regardless of who
+// triggers it, since a term restore is a whole-campus operation. Deliberately
+// its own route
 // (POST /api/archive-restore) rather than overloading POST /api/archive,
 // which already means "create a new archive" there.
 import { getRequester } from "../lib/auth.js";
@@ -15,7 +18,7 @@ export async function onRequestPost(context) {
   try {
     const requester = await getRequester(request, env);
     if (!requester) return unauthorized();
-    if (!requester.isRegistrar) return forbidden("Only the registrar can restore a term archive.");
+    if (!requester.authorized) return forbidden("Your account isn't tagged with a department or the registrar role yet. Ask the registrar to fix your account's role on the Users page.");
 
     let body;
     try {
