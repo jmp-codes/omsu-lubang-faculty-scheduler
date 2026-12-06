@@ -1214,6 +1214,7 @@ const ICON_PATHS = {
   assign: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 3-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="m16 11 2 2 3.5-3.5"/>',
   schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
   users: '<circle cx="8" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.1 2.8-5.2 5.5-5.2s5.5 2.1 5.5 5.2"/><path d="M14.5 15.3c2.2.2 4 1.9 4 4.7"/>',
+  archive: '<rect x="3" y="3" width="18" height="5" rx="1.2"/><path d="M4 8v11a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V8"/><path d="M10 12.5h4"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/>',
   warn: '<path d="M10.3 3.9 2.6 18a1.8 1.8 0 0 0 1.6 2.7h15.6a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/><path d="M12 9.5v4M12 17h.01"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/>',
@@ -1254,7 +1255,8 @@ const NAV_ITEMS = [
   {key:'rooms', href:'rooms.html', label:'Rooms', icon:'rooms', roles:['registrar','chair']},
   {key:'assign', href:'assign.html', label:'Assign Instructors', icon:'assign', roles:['registrar','chair']},
   {key:'schedule', href:'schedule.html', label:'Generate Schedule', icon:'schedule', roles:['registrar','chair']},
-  {key:'users', href:'users.html', label:'Users', icon:'users', roles:['registrar']}
+  {key:'users', href:'users.html', label:'Users', icon:'users', roles:['registrar']},
+  {key:'archive', href:'archive.html', label:'Term Archives', icon:'archive', roles:['registrar']}
 ];
 
 // Points the browser tab's favicon at the OMSU seal. Done here (once, at
