@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Scheduler — Term Archives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="chromeHeader"></div>
+<div id="chromeNav"></div>
+
+<main>
+  <div class="card">
+    <h2>Archive Current Data</h2>
+    <div class="hint">Saves a complete, permanent snapshot of everything right now — every department's faculty, subjects, sections and same-time-scheduling settings, plus rooms, instructor assignments and the generated schedule. Nothing currently in the app is changed or cleared by this.</div>
+    <div class="form-grid">
+      <div class="field wide"><label>Label</label><input type="text" id="archiveLabel" placeholder="e.g. 1st Semester, AY 2026-2027"></div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" id="archiveCreateBtn">Archive Current Data</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Archives</h2>
+    <div class="hint">Oldest archives are never deleted automatically — remove one yourself once you're sure you won't need it.</div>
+    <table>
+      <thead><tr>
+        <th>Label</th>
+        <th>Created</th>
+        <th>By</th>
+        <th>Contents</th>
+        <th style="width:220px;">Actions</th>
+      </tr></thead>
+      <tbody id="archiveTableBody"></tbody>
+    </table>
+    <div id="archiveEmpty" class="empty-msg hidden">No archives yet.</div>
+  </div>
+
+  <div class="card">
+    <h2>Start New Term</h2>
+    <div class="hint">For a new semester, faculty, subjects and rooms usually carry over as-is. This clears the part that doesn't: every department's sections (and their same-time-scheduling settings), every instructor assignment, and the generated schedule. Rooms and faculty/subjects are left untouched. Archive the current data above first if you haven't already — this can't be undone from here.</div>
+    <div class="row">
+      <button class="btn btn-danger" id="startNewTermBtn">Clear Sections, Assignments &amp; Schedule</button>
+    </div>
+  </div>
+</main>
+
+<div id="chromeFooter"></div>
+
+<script type="module" src="js/archive.js"></script>
+</body>
+</html>
