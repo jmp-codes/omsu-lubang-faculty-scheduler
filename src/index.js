@@ -16,6 +16,8 @@ import * as sharedData from "./routes/shared-data.js";
 import * as setup from "./routes/setup.js";
 import * as login from "./routes/login.js";
 import * as users from "./routes/users.js";
+import * as archive from "./routes/archive.js";
+import * as archiveRestore from "./routes/archive-restore.js";
 import { json } from "./lib/kv.js";
 
 const ROUTES = [
@@ -35,6 +37,10 @@ const ROUTES = [
   { method: "GET", path: "/api/users", fn: users.onRequestGet },
   { method: "POST", path: "/api/users", fn: users.onRequestPost },
   { method: "DELETE", path: "/api/users", fn: users.onRequestDelete },
+  { method: "GET", path: "/api/archive", fn: archive.onRequestGet },
+  { method: "POST", path: "/api/archive", fn: archive.onRequestPost },
+  { method: "DELETE", path: "/api/archive", fn: archive.onRequestDelete },
+  { method: "POST", path: "/api/archive-restore", fn: archiveRestore.onRequestPost },
 ];
 
 export default {
