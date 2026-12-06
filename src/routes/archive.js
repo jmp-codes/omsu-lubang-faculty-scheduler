@@ -1,5 +1,7 @@
-// Term archiving: lets the registrar snapshot the ENTIRE live dataset
-// (every department's faculty/subjects/sections/syncPref, plus the shared
+// Term archiving: lets any authorized account (registrar OR a department
+// chair — this is a shared page, same trust model as Rooms/Assign
+// Instructors/Generate Schedule) snapshot the ENTIRE live dataset (every
+// department's faculty/subjects/sections/syncPref, plus the shared
 // rooms/assignments/schedule/yearPref bundle from shared-data.js) into one
 // KV entry under an "archive:<id>" key, list past snapshots cheaply using
 // KV metadata (no need to read every blob just to show a list), and
@@ -58,7 +60,7 @@ export async function onRequestGet(context) {
   try {
     const requester = await getRequester(request, env);
     if (!requester) return unauthorized();
-    if (!requester.isRegistrar) return forbidden("Only the registrar can manage term archives.");
+    if (!requester.authorized) return forbidden("Your account isn't tagged with a department or the registrar role yet. Ask the registrar to fix your account's role on the Users page.");
 
     const kv = env.FACULTY_KV;
     const url = new URL(request.url);
@@ -102,7 +104,7 @@ export async function onRequestPost(context) {
   try {
     const requester = await getRequester(request, env);
     if (!requester) return unauthorized();
-    if (!requester.isRegistrar) return forbidden("Only the registrar can manage term archives.");
+    if (!requester.authorized) return forbidden("Your account isn't tagged with a department or the registrar role yet. Ask the registrar to fix your account's role on the Users page.");
 
     let body;
     try {
@@ -131,7 +133,7 @@ export async function onRequestDelete(context) {
   try {
     const requester = await getRequester(request, env);
     if (!requester) return unauthorized();
-    if (!requester.isRegistrar) return forbidden("Only the registrar can manage term archives.");
+    if (!requester.authorized) return forbidden("Your account isn't tagged with a department or the registrar role yet. Ask the registrar to fix your account's role on the Users page.");
 
     const url = new URL(request.url);
     const id = url.searchParams.get("id");
