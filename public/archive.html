@@ -19,7 +19,14 @@
     <h2>Archive Current Data</h2>
     <div class="hint">Saves a complete, permanent snapshot of everything right now — every department's faculty, subjects, sections and same-time-scheduling settings, plus rooms, instructor assignments and the generated schedule. Nothing currently in the app is changed or cleared by this.</div>
     <div class="form-grid">
-      <div class="field wide"><label>Label</label><input type="text" id="archiveLabel" placeholder="e.g. 1st Semester, AY 2026-2027"></div>
+      <div class="field"><label>Semester</label>
+        <select id="archiveSemester">
+          <option value="1st Semester">1st Semester</option>
+          <option value="2nd Semester">2nd Semester</option>
+          <option value="Summer">Summer</option>
+        </select>
+      </div>
+      <div class="field"><label>Academic Year</label><select id="archiveYear"></select></div>
     </div>
     <div class="row">
       <button class="btn btn-primary" id="archiveCreateBtn">Archive Current Data</button>
