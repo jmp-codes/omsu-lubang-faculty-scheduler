@@ -1,4 +1,4 @@
-import { bootSession, requireRegistrar, escapeHtml, apiFetch, toast, downloadTextFile, DEPARTMENTS } from './shared.js';
+import { bootSession, escapeHtml, apiFetch, toast, downloadTextFile, DEPARTMENTS } from './shared.js';
 
 let archives = [];
 
@@ -112,8 +112,8 @@ document.getElementById('startNewTermBtn').addEventListener('click', async funct
   const btn = this;
   if(!confirm(
     "Start a new term?\n\n"+
-    "This clears, for every department: sections, same-time-scheduling settings, instructor assignments, and the generated schedule.\n\n"+
-    "Faculty, subjects and rooms are left exactly as they are.\n\n"+
+    "This clears, for every department: each section's assigned subjects (the sections themselves stay, so nobody has to recreate them — just add the new term's subjects back onto them), same-time-scheduling settings, instructor assignments, and the generated schedule.\n\n"+
+    "Faculty, subjects, rooms and the sections themselves are left exactly as they are.\n\n"+
     "Make sure you've archived the current data first if you want to keep a copy — this cannot be undone from here."
   )) return;
   btn.disabled = true;
@@ -132,10 +132,19 @@ document.getElementById('startNewTermBtn').addEventListener('click', async funct
     };
     await apiFetch('/api/shared-data', {method:'PUT', body: JSON.stringify(clearedShared)});
     for(const dept of DEPARTMENTS){
-      await apiFetch('/api/sections?department='+encodeURIComponent(dept), {method:'PUT', body: JSON.stringify([])});
+      // Keep each section as-is (name, year, student count) and only wipe
+      // its subjectIds — the chair re-populates subjects for the new term
+      // without having to recreate the sections themselves. (For a chair
+      // account the server always forces writes to their own department
+      // regardless of this department value, so this loop only ever
+      // actually clears that chair's own sections; for the registrar it
+      // runs once per department as intended.)
+      const sections = await apiFetch('/api/sections?department='+encodeURIComponent(dept));
+      const clearedSections = (Array.isArray(sections) ? sections : []).map(sec=> Object.assign({}, sec, {subjectIds: []}));
+      await apiFetch('/api/sections?department='+encodeURIComponent(dept), {method:'PUT', body: JSON.stringify(clearedSections)});
       await apiFetch('/api/sync-pref?department='+encodeURIComponent(dept), {method:'PUT', body: JSON.stringify({})});
     }
-    toast("Sections, assignments and the schedule are cleared. Faculty, subjects and rooms are untouched.", 'success', 6000);
+    toast("Every section's subjects, instructor assignments and the schedule are cleared. Sections, faculty, subjects and rooms are untouched.", 'success', 6000);
   }catch(err){
     toast("Could not finish clearing: " + err.message + " — check each page, some data may be partially cleared.", 'error', 7000);
   }finally{
@@ -146,6 +155,5 @@ document.getElementById('startNewTermBtn').addEventListener('click', async funct
 (async function boot(){
   const ok = await bootSession('archive');
   if(!ok) return;
-  if(!requireRegistrar()) return;
   await reload();
 })();
