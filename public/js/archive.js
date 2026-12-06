@@ -57,15 +57,62 @@ async function reload(){
   renderTable();
 }
 
+// Shared by both the standalone "Start New Term" button and the "Also
+// start a new term right after archiving" checkbox on the Archive card, so
+// the clearing behavior (and any future fix to it) only has to live once.
+async function clearForNewTerm(){
+  const shared = await apiFetch('/api/shared-data');
+  const clearedShared = {
+    rooms: shared.rooms || [],
+    assignments: {},
+    yearPref: shared.yearPref || {},
+    schedule: [],
+    manualRemoved: {},
+    previousSchedule: [],
+    previousManualRemoved: {},
+    hasScheduleBackup: false,
+    deptScheduleBackups: {}
+  };
+  await apiFetch('/api/shared-data', {method:'PUT', body: JSON.stringify(clearedShared)});
+  for(const dept of DEPARTMENTS){
+    // Keep each section as-is (name, year, student count) and only wipe
+    // its subjectIds — the chair re-populates subjects for the new term
+    // without having to recreate the sections themselves. (For a chair
+    // account the server always forces writes to their own department
+    // regardless of this department value, so this loop only ever
+    // actually clears that chair's own sections; for the registrar it
+    // runs once per department as intended.)
+    const sections = await apiFetch('/api/sections?department='+encodeURIComponent(dept));
+    const clearedSections = (Array.isArray(sections) ? sections : []).map(sec=> Object.assign({}, sec, {subjectIds: []}));
+    await apiFetch('/api/sections?department='+encodeURIComponent(dept), {method:'PUT', body: JSON.stringify(clearedSections)});
+    await apiFetch('/api/sync-pref?department='+encodeURIComponent(dept), {method:'PUT', body: JSON.stringify({})});
+  }
+}
+
 document.getElementById('archiveCreateBtn').addEventListener('click', async function(){
   const semester = document.getElementById('archiveSemester').value;
   const year = document.getElementById('archiveYear').value;
   const label = `${semester}, AY ${year}`;
+  const alsoClear = document.getElementById('archiveAndClearChk').checked;
+  if(alsoClear && !confirm(
+    `Archive "${label}" and then start a new term?\n\n`+
+    `This saves a snapshot first, then clears, for every department: each section's assigned subjects (the sections themselves stay), same-time-scheduling settings, instructor assignments, and the generated schedule.\n\n`+
+    `Faculty, subjects, rooms and the sections themselves are left exactly as they are. This cannot be undone from here, but you'll have the archive to look back at.`
+  )) return;
   const btn = this;
   btn.disabled = true;
   try{
     const result = await apiFetch('/api/archive', {method:'POST', body: JSON.stringify({label})});
-    toast(`Archived "${result.label}" — ${result.facultyCount} faculty, ${result.subjectsCount} subjects, ${result.sectionsCount} sections, ${result.scheduleCount} schedule blocks.`, 'success', 5000);
+    if(alsoClear){
+      try{
+        await clearForNewTerm();
+        toast(`Archived "${result.label}" (${result.facultyCount} faculty, ${result.subjectsCount} subjects, ${result.sectionsCount} sections, ${result.scheduleCount} schedule blocks) and cleared every section's subjects, instructor assignments and the schedule for the new term.`, 'success', 7000);
+      }catch(clearErr){
+        toast(`Archived "${result.label}", but could not finish clearing for the new term: ${clearErr.message} — check each page, some data may be partially cleared.`, 'error', 8000);
+      }
+    }else{
+      toast(`Archived "${result.label}" — ${result.facultyCount} faculty, ${result.subjectsCount} subjects, ${result.sectionsCount} sections, ${result.scheduleCount} schedule blocks.`, 'success', 5000);
+    }
     await reload();
   }catch(err){
     toast("Could not create the archive: " + err.message, 'error', 5000);
@@ -139,32 +186,7 @@ document.getElementById('startNewTermBtn').addEventListener('click', async funct
   )) return;
   btn.disabled = true;
   try{
-    const shared = await apiFetch('/api/shared-data');
-    const clearedShared = {
-      rooms: shared.rooms || [],
-      assignments: {},
-      yearPref: shared.yearPref || {},
-      schedule: [],
-      manualRemoved: {},
-      previousSchedule: [],
-      previousManualRemoved: {},
-      hasScheduleBackup: false,
-      deptScheduleBackups: {}
-    };
-    await apiFetch('/api/shared-data', {method:'PUT', body: JSON.stringify(clearedShared)});
-    for(const dept of DEPARTMENTS){
-      // Keep each section as-is (name, year, student count) and only wipe
-      // its subjectIds — the chair re-populates subjects for the new term
-      // without having to recreate the sections themselves. (For a chair
-      // account the server always forces writes to their own department
-      // regardless of this department value, so this loop only ever
-      // actually clears that chair's own sections; for the registrar it
-      // runs once per department as intended.)
-      const sections = await apiFetch('/api/sections?department='+encodeURIComponent(dept));
-      const clearedSections = (Array.isArray(sections) ? sections : []).map(sec=> Object.assign({}, sec, {subjectIds: []}));
-      await apiFetch('/api/sections?department='+encodeURIComponent(dept), {method:'PUT', body: JSON.stringify(clearedSections)});
-      await apiFetch('/api/sync-pref?department='+encodeURIComponent(dept), {method:'PUT', body: JSON.stringify({})});
-    }
+    await clearForNewTerm();
     toast("Every section's subjects, instructor assignments and the schedule are cleared. Sections, faculty, subjects and rooms are untouched.", 'success', 6000);
   }catch(err){
     toast("Could not finish clearing: " + err.message + " — check each page, some data may be partially cleared.", 'error', 7000);
